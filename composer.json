@@ -62,7 +62,11 @@
     "autoload-dev": {
         "psr-4": {
             "Orbel\\Jwt\\Tests\\": "tests/",
-            "Depot\\": "tests/Witness/jwt/src/"
+            "Depot\\": [
+                "tests/Witness/jwt/src/",
+                "tests/Witness/jwt/faults/sign-in/src/",
+                "tests/Witness/jwt/own-phones/src/"
+            ]
         }
     },
     "minimum-stability": "stable",

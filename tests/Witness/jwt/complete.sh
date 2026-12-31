@@ -7,6 +7,10 @@ complete() {
     (cd "$2" && tar c src migrations public program vendor) | tar x -C "$1" --skip-old-files
 }
 
+line=src/Parcels/EntryPoints/OutsideAccounts.php
+mkdir -p "faults/no-audience/$(dirname "$line")"
+sed "s/, audience: 'depot'//" "$line" > "faults/no-audience/$line"
+
 for project in own-phones faults/no-audience faults/empty-audience faults/two-companies faults/sign-in faults/recent-login \
     faults/api-keys faults/signed-requests; do
     complete "$project" .
