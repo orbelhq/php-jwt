@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbel\Jwt\Tests;
+
+use InvalidArgumentException;
+use LogicException;
+use Orbel\Composition\ProjectSummary;
+use Orbel\Config\Settings;
+use Orbel\Discovery\ProjectFolder;
+use Orbel\Jwt\JwtPackage;
+use Orbel\Package\DeclaredFile;
+use Orbel\Testing\TestProject;
+use PHPUnit\Framework\TestCase;
+
+final class JwtPackageTest extends TestCase
+{
+    /** A command shows them before anybody writes the settings (A2). */
+    public function testShowsTheRoutesWithoutAnySetting(): void
+    {
+        $summary = ProjectSummary::written(new ProjectFolder(JwtProject::FOLDER));
+
+        self::assertStringContainsString('"path":"/v1/sender"', $summary);
+    }
+
+    public function testStopsTheStartWithoutTheAddressOfTheService(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('COMPANY_LOGIN_URL is missing.');
+
+        new JwtProject(new PlayedService(), ['COMPANY_LOGIN_URL' => '']);
+    }
+
+    public function testStartsWithoutAskingTheService(): void
+    {
+        $service = new PlayedService();
+
+        self::assertSame(200, new JwtProject($service)->get('/v1/visitor')->status);
+        self::assertSame([], $service->called);
+    }
+
+    public function testAddsNothingElseToTheProject(): void
+    {
+        self::assertSame([[], []], [JwtPackage::settingNames(), JwtPackage::routeActions()]);
+        self::assertSame([], self::package()->teamActions());
+    }
+
+    public function testNeedsTheFileOfItsLine(): void
+    {
+        $this->expectExceptionObject(new LogicException(
+            'Write OutsideAccounts::from() in OutsideAccounts.php (J65).',
+        ));
+
+        JwtPackage::declaredIn(null, new Settings([]));
+    }
+
+    public function testLetsATestSignInWithoutTheService(): void
+    {
+        $folder = (string) getcwd();
+        chdir(JwtProject::FOLDER);
+
+        try {
+            $answer = new TestProject()->as('ada')->get('/v1/sender');
+        } finally {
+            chdir($folder);
+        }
+
+        self::assertSame(['id' => 'ada'], $answer->body);
+    }
+
+    private static function package(): JwtPackage
+    {
+        $file = new DeclaredFile(JwtProject::FOLDER . '/src/Parcels/EntryPoints/OutsideAccounts.php');
+
+        return JwtPackage::declaredIn($file, new Settings([]));
+    }
+}

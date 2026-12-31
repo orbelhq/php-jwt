@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: '23 3 * * *'
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common:
+    name: Common
+    permissions:
+      contents: read
+    uses: orbelhq/.github/.github/workflows/common.yml@96098887f3a9732af6f6da1e18f376c8811ae788
+
+  php:
+    name: PHP
+    permissions:
+      contents: read
+    uses: orbelhq/.github/.github/workflows/php.yml@96098887f3a9732af6f6da1e18f376c8811ae788
+    with:
+      databases: true
+      coverage: true
