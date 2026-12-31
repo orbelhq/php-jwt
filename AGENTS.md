@@ -20,5 +20,5 @@ cannot read it, stop and say so. This file only says what is different here.
 - No token reaches a log.
 
 ## Tests
-- `tests/Witness/jwt` is a project that uses this package. The tests go through its addresses, with `JwtProject`, and
-  `PlayedService` answers in the place of the service.
+- `tests/Witness/jwt` is the project that the common tests call. The tests of this folder use it too, with `JwtProject`,
+  through its addresses. `PlayedService` answers in the place of the service.

@@ -1,0 +1,22 @@
+{
+    "name": "orbel/jwt-witness",
+    "description": "The small API with the accounts of a company that the common tests call.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "firebase/php-jwt": "^7.0",
+        "orbel/framework": "^4.0@dev",
+        "orbel/jwt": "@dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "Depot\\": "src/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "sh complete.sh",
+            "sh ../approve.sh"
+        ]
+    }
+}
