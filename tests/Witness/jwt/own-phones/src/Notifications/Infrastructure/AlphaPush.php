@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Depot\Notifications\Infrastructure;
 
 use Orbel\Config\Settings;
+use Orbel\Http\Client\Http;
 use Orbel\Notifications\PushMessage;
 use Orbel\Notifications\PushProvider;
 use Override;
@@ -21,6 +22,6 @@ final readonly class AlphaPush implements PushProvider
     #[Override]
     public function send(PushMessage $push): void
     {
-        PushCall::send($this->url, $push);
+        Http::post($this->url, ['to' => $push->to, 'title' => $push->title, 'text' => $push->text]);
     }
 }

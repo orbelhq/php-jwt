@@ -7,6 +7,7 @@ complete() {
     (cd "$2" && tar c src migrations public program vendor) | tar x -C "$1" --skip-old-files
 }
 
+# PHPStan refuses a line without `audience`, so no file of the repository holds one.
 line=src/Parcels/EntryPoints/OutsideAccounts.php
 mkdir -p "faults/no-audience/$(dirname "$line")"
 sed "s/, audience: 'depot'//" "$line" > "faults/no-audience/$line"
