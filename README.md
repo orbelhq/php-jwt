@@ -1,0 +1,41 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/orbelhq/art/main/logo/orbel-logotype-reverse.svg">
+    <img src="https://raw.githubusercontent.com/orbelhq/art/main/logo/orbel-logotype.svg" alt="Orbel" width="260">
+  </picture>
+</p>
+
+<p align="center"><strong>Easy to build. Hard to break.</strong></p>
+
+## About this package
+
+> [!NOTE]
+> This package lets an API made with Orbel for PHP accept the accounts that a company already has. To build an API,
+> start with the [skeleton](https://github.com/orbelhq/php).
+
+The users sign in to the service of their company, such as Microsoft Entra, Keycloak or Auth0. The API then receives the
+token of this service: it keeps no password, no session and no table.
+
+```bash
+orbel add jwt
+```
+
+## Contributing
+
+Thank you for considering contributing to Orbel! The
+[contribution guide](https://github.com/orbelhq/.github/blob/main/CONTRIBUTING.md) explains how to
+help, and what we expect from a change.
+
+## Code of Conduct
+
+To keep the Orbel community welcoming to all, please read and respect the
+[Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Security Vulnerabilities
+
+Please do not open a public issue for a security problem: follow the
+[security policy](https://github.com/orbelhq/php-jwt/security/policy).
+
+## License
+
+Orbel is open source software licensed under the [MIT license](LICENSE).
