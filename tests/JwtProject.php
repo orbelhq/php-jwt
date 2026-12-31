@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Orbel\Jwt\Tests;
 
+use Orbel\Composition\Discovery\ProjectFolder;
 use Orbel\Composition\Substitutes;
 use Orbel\CompositionRoot;
 use Orbel\Config\CoreSettings;
-use Orbel\Discovery\ProjectFolder;
 use Orbel\Http\Client\Client;
 use Orbel\Http\Client\HttpClient;
 use Orbel\Http\Message\IncomingBody;

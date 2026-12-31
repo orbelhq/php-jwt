@@ -6,8 +6,8 @@ namespace Orbel\Jwt;
 
 use InvalidArgumentException;
 use LogicException;
+use Orbel\Composition\Package\DeclaredFile;
 use Orbel\Config\Settings;
-use Orbel\Package\DeclaredFile;
 use Uri\WhatWg\Url;
 
 /**
