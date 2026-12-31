@@ -6,11 +6,11 @@ namespace Orbel\Jwt\Tests;
 
 use InvalidArgumentException;
 use LogicException;
+use Orbel\Composition\Discovery\ProjectFolder;
+use Orbel\Composition\Package\DeclaredFile;
 use Orbel\Composition\ProjectSummary;
 use Orbel\Config\Settings;
-use Orbel\Discovery\ProjectFolder;
 use Orbel\Jwt\JwtPackage;
-use Orbel\Package\DeclaredFile;
 use Orbel\Testing\TestProject;
 use PHPUnit\Framework\TestCase;
 

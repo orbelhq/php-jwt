@@ -6,10 +6,10 @@ namespace Orbel\Jwt\Tests;
 
 use InvalidArgumentException;
 use LogicException;
+use Orbel\Composition\Package\DeclaredFile;
 use Orbel\Config\Settings;
 use Orbel\Jwt\DeclaredService;
 use Orbel\Jwt\OutsideAccounts;
-use Orbel\Package\DeclaredFile;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Orbel\Jwt;
 
 use LogicException;
+use Orbel\Composition\Package\DeclaredFile;
+use Orbel\Composition\Package\Package;
+use Orbel\Composition\Package\Services;
 use Orbel\Config\Settings;
-use Orbel\Package\DeclaredFile;
-use Orbel\Package\Package;
-use Orbel\Package\Services;
 use Orbel\Persistence\Aggregate\Outbox;
 use Orbel\Persistence\Transaction\Transaction;
 use Orbel\Security\SignIn\Mfa;

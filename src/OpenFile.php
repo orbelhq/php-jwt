@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Orbel\Jwt;
 
 use LogicException;
-use Orbel\Package\DeclaredFile;
+use Orbel\Composition\Package\DeclaredFile;
 
 /**
  * `OutsideAccounts::from()` is a whole instruction, so it finds here the file that is open.
