@@ -11,6 +11,9 @@ use RuntimeException;
 /** A key of the company: it signs the tokens, and everybody can read its public part. */
 final readonly class PlayedKey
 {
+    /** RFC 7518, section 6.2.1.2: a coordinate always has this number of bytes, and OpenSSL removes its first zeros. */
+    private const array COORDINATE_BYTES = ['P-256' => 32, 'P-384' => 48];
+
     private OpenSSLAsymmetricKey $key;
 
     /** @param string $curve such as `P-256`, empty for RSA */
@@ -48,7 +51,9 @@ final readonly class PlayedKey
         $numbers = is_array($details) ? $details[$this->curve === '' ? 'rsa' : 'ec'] ?? [] : [];
         $number = is_array($numbers) ? $numbers[$name] ?? '' : '';
 
-        return JWT::urlsafeB64Encode(is_string($number) ? $number : '');
+        $size = self::COORDINATE_BYTES[$this->curve] ?? 0;
+
+        return JWT::urlsafeB64Encode(str_pad(is_string($number) ? $number : '', $size, "\0", STR_PAD_LEFT));
     }
 
     /** @return string the public part as a file, that a stranger can take for a secret */
