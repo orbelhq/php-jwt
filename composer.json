@@ -47,7 +47,7 @@
         "ext-apcu": "*",
         "ext-uri": "*",
         "firebase/php-jwt": "^7.0",
-        "orbel/framework": "4.0.x-dev"
+        "orbel/framework": "^4.0@beta"
     },
     "require-dev": {
         "ext-openssl": "*",
