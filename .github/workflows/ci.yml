@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  workflow_call:
   schedule:
     - cron: '23 3 * * *'
 
@@ -17,16 +18,16 @@ jobs:
     name: Common
     permissions:
       contents: read
-    uses: orbelhq/.github/.github/workflows/common.yml@0d4d4fa216df917539189fec9d42f3829ebdfd95
+    uses: orbelhq/.github/.github/workflows/common.yml@66586a8fb09a132e9e16c618a1912934d5fa7d58
 
   php:
     name: PHP
     permissions:
       contents: read
-    uses: orbelhq/.github/.github/workflows/php.yml@0d4d4fa216df917539189fec9d42f3829ebdfd95
+    uses: orbelhq/.github/.github/workflows/php.yml@66586a8fb09a132e9e16c618a1912934d5fa7d58
     with:
       databases: true
       coverage: true
       conformance: d8d4fc456d4c7fa1212c23dd770dc8868e342844
       conformance-step: 14
-      core: 4fd61fdd4b2684ed2984ad7b3a37b28d4aa545fa
+      core: b7d3711d82cebd1c84187f6590cb90d143911811
