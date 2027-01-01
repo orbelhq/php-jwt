@@ -11,6 +11,7 @@ use Orbel\Composition\Package\DeclaredFile;
 use Orbel\Composition\ProjectSummary;
 use Orbel\Config\Settings;
 use Orbel\Jwt\JwtPackage;
+use Orbel\Security\IssuedTokens;
 use Orbel\Testing\TestProject;
 use PHPUnit\Framework\TestCase;
 
@@ -69,10 +70,20 @@ final class JwtPackageTest extends TestCase
         self::assertSame(['id' => 'ada'], $answer->body);
     }
 
-    private static function package(): JwtPackage
+    /** The package `mcp` tells it to the application of an AI, which sends its user there. */
+    public function testSaysWhichServiceGivesTheTokens(): void
+    {
+        $tokens = self::package(['COMPANY_LOGIN_URL' => 'https://login.example.com/staff'])->tokenVerifier();
+
+        self::assertInstanceOf(IssuedTokens::class, $tokens);
+        self::assertSame('https://login.example.com/staff', $tokens->issuer());
+    }
+
+    /** @param array<string, string> $settings */
+    private static function package(array $settings = []): JwtPackage
     {
         $file = new DeclaredFile(JwtProject::FOLDER . '/src/Parcels/EntryPoints/OutsideAccounts.php');
 
-        return JwtPackage::declaredIn($file, new Settings([]));
+        return JwtPackage::declaredIn($file, new Settings($settings));
     }
 }
