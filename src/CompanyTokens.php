@@ -10,7 +10,7 @@ use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use InvalidArgumentException;
-use Orbel\Security\TokenVerifier;
+use Orbel\Security\IssuedTokens;
 use Override;
 use SensitiveParameter;
 use UnexpectedValueException;
@@ -21,13 +21,19 @@ use UnexpectedValueException;
  * @link https://www.rfc-editor.org/rfc/rfc8725
  * @internal
  */
-final readonly class CompanyTokens implements TokenVerifier
+final readonly class CompanyTokens implements IssuedTokens
 {
     /** The clocks of two companies are never exactly the same. */
     private const int SECONDS_BETWEEN_TWO_CLOCKS = 60;
 
     /** @param string $issuer the address of the service, as each of its tokens writes it */
     public function __construct(private string $issuer, private string $audience, private ServiceKeys $keys) {}
+
+    #[Override]
+    public function issuer(): string
+    {
+        return $this->issuer;
+    }
 
     #[Override]
     public function userIdIn(#[SensitiveParameter] string $token, DateTimeImmutable $now): string
