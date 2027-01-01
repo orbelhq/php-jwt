@@ -6,6 +6,7 @@ namespace Orbel\Jwt;
 
 use DateTimeImmutable;
 use DomainException;
+use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use InvalidArgumentException;
@@ -29,25 +30,16 @@ final readonly class CompanyTokens implements TokenVerifier
     public function __construct(private string $issuer, private string $audience, private ServiceKeys $keys) {}
 
     #[Override]
-    public function findUserId(#[SensitiveParameter] string $token, DateTimeImmutable $now): ?string
-    {
-        try {
-            return $this->userIdIn($token, $now);
-        } catch (TokenRefused) {
-            return null;
-        }
-    }
-
-    private function userIdIn(#[SensitiveParameter] string $token, DateTimeImmutable $now): string
+    public function userIdIn(#[SensitiveParameter] string $token, DateTimeImmutable $now): string
     {
         $claims = self::decode($token, $this->keyOf($token, $now), $now);
 
         if (!$claims->isFor($this->audience)) {
-            throw new TokenRefused('This token is for another application.');
+            throw Refusal::WrongAudience->error();
         }
 
         if (!$claims->ends()) {
-            throw new TokenRefused('This token never ends.');
+            throw Refusal::Invalid->error();
         }
 
         return $claims->text('sub');
@@ -60,11 +52,11 @@ final readonly class CompanyTokens implements TokenVerifier
 
         // Nobody calls the service for the token of another one.
         if (Claims::unchecked($parts[1] ?? '')->text('iss') !== $this->issuer) {
-            throw new TokenRefused('This project knows no such issuer.');
+            throw Refusal::WrongIssuer->error();
         }
 
         return $this->keys->find(Claims::unchecked($parts[0])->text('kid'), $now)
-            ?? throw new TokenRefused('The service published no such key.');
+            ?? throw Refusal::UnknownSigningKey->error();
     }
 
     private static function decode(#[SensitiveParameter] string $token, Key $key, DateTimeImmutable $now): Claims
@@ -74,8 +66,10 @@ final readonly class CompanyTokens implements TokenVerifier
 
         try {
             return new Claims(JWT::decode($token, $key));
+        } catch (ExpiredException $error) {
+            throw Refusal::Expired->error($error);
         } catch (DomainException|InvalidArgumentException|UnexpectedValueException $error) {
-            throw new TokenRefused('The library refused this token.', previous: $error);
+            throw Refusal::Invalid->error($error);
         } finally {
             [JWT::$leeway, JWT::$timestamp] = $before;
         }

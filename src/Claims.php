@@ -32,7 +32,7 @@ final readonly class Claims
 
         return is_string($value) && $value !== '' && strlen($value) <= self::LONGEST
             ? $value
-            : throw new TokenRefused("The token has no right {$name}.");
+            : throw Refusal::Invalid->error();
     }
 
     /** One text, or a list of them (RFC 7519, section 4.1.3). */
