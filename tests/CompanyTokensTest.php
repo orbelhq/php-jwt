@@ -25,40 +25,42 @@ final class CompanyTokensTest extends TestCase
 
     /** @param array<string, mixed> $changes a null takes the claim away */
     #[DataProvider('wrongClaims')]
-    public function testRefusesAWrongToken(array $changes): void
+    public function testRefusesAWrongToken(array $changes, string $reason): void
     {
         $service = new PlayedService();
         $project = new JwtProject($service);
 
         $refused = $project->get('/v1/sender', $service->token($project, $changes));
 
-        self::assertSame(401, $refused->status);
-        self::assertSame($project->get('/v1/sender')->content, $refused->content);
+        self::assertSame([401, $reason], [$refused->status, $refused->reason]);
+        $notSignedIn = $project->get('/v1/sender');
+        self::assertSame($notSignedIn->content, $refused->content);
+        self::assertSame('Bearer', $refused->headers['WWW-Authenticate'] ?? '');
     }
 
-    /** @return array<string, array{array<string, mixed>}> */
+    /** @return array<string, array{array<string, mixed>, string}> the claims, then the reason that the logs give */
     public static function wrongClaims(): array
     {
         return [
-            'for another application' => [['aud' => 'desk']],
-            'for an application whose name starts in the same way' => [['aud' => 'depot-2']],
-            'for a list that has names' => [['aud' => ['api' => 'depot']]],
-            'for nobody in particular' => [['aud' => null]],
-            'of another service' => [['iss' => 'https://login.example.org']],
-            'of no service' => [['iss' => null]],
-            'without an end' => [['exp' => null]],
-            'without a user' => [['sub' => null]],
-            'with an empty user' => [['sub' => '']],
-            'with a user that is not a text' => [['sub' => 42]],
-            'with a user of 256 letters' => [['sub' => str_repeat('a', 256)]],
-            'that names the core' => [['sub' => 'system']],
+            'for another application' => [['aud' => 'desk'], 'wrong_audience'],
+            'for an application whose name starts in the same way' => [['aud' => 'depot-2'], 'wrong_audience'],
+            'for a list that has names' => [['aud' => ['api' => 'depot']], 'wrong_audience'],
+            'for nobody in particular' => [['aud' => null], 'wrong_audience'],
+            'of another service' => [['iss' => 'https://login.example.org'], 'wrong_issuer'],
+            'of no service' => [['iss' => null], 'invalid_token'],
+            'without an end' => [['exp' => null], 'invalid_token'],
+            'without a user' => [['sub' => null], 'invalid_token'],
+            'with an empty user' => [['sub' => ''], 'invalid_token'],
+            'with a user that is not a text' => [['sub' => 42], 'invalid_token'],
+            'with a user of 256 letters' => [['sub' => str_repeat('a', 256)], 'invalid_token'],
+            'that names the core' => [['sub' => 'system'], 'invalid_token'],
         ];
     }
 
-    #[TestWith(['1 hour', 200], 'at its end')]
-    #[TestWith(['3659 seconds', 200], 'while two clocks can differ')]
-    #[TestWith(['3660 seconds', 401], 'a minute after its end')]
-    public function testRefusesATokenThatIsOver(string $waited, int $status): void
+    #[TestWith(['1 hour', 200, ''], 'at its end')]
+    #[TestWith(['3659 seconds', 200, ''], 'while two clocks can differ')]
+    #[TestWith(['3660 seconds', 401, 'token_expired'], 'a minute after its end')]
+    public function testRefusesATokenThatIsOver(string $waited, int $status, string $reason): void
     {
         $service = new PlayedService();
         $project = new JwtProject($service);
@@ -66,7 +68,8 @@ final class CompanyTokensTest extends TestCase
 
         $project->clock->advance($waited);
 
-        self::assertSame($status, $project->get('/v1/sender', $token)->status);
+        $answer = $project->get('/v1/sender', $token);
+        self::assertSame([$status, $reason], [$answer->status, $answer->reason]);
     }
 
     public function testRefusesATokenOfLater(): void
@@ -100,7 +103,17 @@ final class CompanyTokensTest extends TestCase
 
         $stolen = new PlayedKey()->sign($service->claims($project));
 
-        self::assertSame(401, $project->get('/v1/sender', $stolen)->status);
+        self::assertSame('invalid_token', $project->get('/v1/sender', $stolen)->reason);
+    }
+
+    public function testRefusesAKeyThatTheServiceNeverPublished(): void
+    {
+        $service = new PlayedService();
+        $project = new JwtProject($service);
+
+        $unknown = new PlayedKey(name: 'key-of-nobody')->sign($service->claims($project));
+
+        self::assertSame('unknown_signing_key', $project->get('/v1/sender', $unknown)->reason);
     }
 
     /** Everybody knows the public key: a server that believes the token takes it for a shared secret (RFC 8725). */
